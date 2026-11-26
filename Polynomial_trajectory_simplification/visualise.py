@@ -68,7 +68,6 @@ def create_visualisation(T_num=1000):
 
     create_fit_graph_new(trajs_segmented,traj_list)
     
-
 def create_fit_graph_new(trajs, name):
     dir = f'{path}Simplified_trajectories_new'
     if not os.path.exists(dir):
@@ -79,16 +78,12 @@ def create_fit_graph_new(trajs, name):
         lons = []
         
         lats = []
-        
-        #time = [x for x in range(0,traj[1][-1][1])]
+    #time = [x for x in range(0,traj[1][-1][1])]
 
-        for polynomial, segment in zip(traj[0],traj[1]):
+        for polynomials, segment in zip(traj[0],traj[1]):
             for i in range(segment[0],segment[1] + 1):
-                lats.append(polynomial(i))
-
-        for polynomial, segment in zip(traj[2],traj[3]):
-            for i in range(segment[0],segment[1] + 1):
-                lons.append(polynomial(i))
+                lons.append(polynomials[0](i))
+                lats.append(polynomials[1](i))
         
         plt.figure(figsize=(8, 6))
 
@@ -100,6 +95,10 @@ def create_fit_graph_new(trajs, name):
 
         plt.savefig(f'{path}Simplified_trajectories_new/{name}')
         plt.close()
+
+def save_to_file(path,polynomials, segments):
+
+    return
 
 
 def create_original_graph(trajs, names):
@@ -182,12 +181,15 @@ def segment_trajectory_dyn(lon, lat, time, segment_upper_bound=None):
 def print_point(x,y):
     print(f"{x},{y}")
 
-
-def segment_trajectory_dyn_old(lon, lat, time,start_index, end_index = None, segment_upper_bound=None):
-    _,polynomials_lat,lat_segments = segment_series(time,lat,start_index,len(time))
-    _,polynomials_lon,lon_segments = segment_series(time,lon,start_index,len(time))
-    print(lat_segments)
-    return polynomials_lat, lat_segments, polynomials_lon, lon_segments
+def segment_trajectory_simul(lon, lat, time):
+    pre_segmentation = find_jumps(lon,lat)
+    polynomials = []
+    segments = []
+    for start, end in pre_segmentation:
+        _, temp_poly, temp_seg = segment_series_simul(time,lon,lat,start,end)
+        polynomials = polynomials + temp_poly
+        segments = segments + temp_seg
+    return polynomials, segments
 
 def euclidean_dist(x1,x2,y1,y2):
     return np.sqrt(pow(x2-x1,2)+ pow(y2-y1,2))
@@ -286,7 +288,32 @@ def segment_series(time, x, start, end):
             return sum_error, polynomial_list1 + polynomial_list2, segments1 + segments2
         else:
             return error, [polynomial], [(start, end)]
- 
+
+def segment_series_simul(time, x,y, start, end):
+    #print(f"{start}, {end}")
+    if start == end:
+        return 0, [(np.polynomial.Polynomial(x[start]),np.polynomial.Polynomial(y[start]))], [(start,end)]
+    if end - start == 1:
+        a1 = (x[end]-x[start])/(time[end]-time[start])
+        a2 = (y[end]-y[start])/(time[end]-time[start])
+        return 0, [(np.polynomial.Polynomial([x[start]-time[start]*a1,a1]),np.polynomial.Polynomial([x[start]-time[start]*a2,a2]))], [(start,end)]
+    polynomial_x = fit_polynomial(time[start:end],x[start:end])
+    polynomial_y = fit_polynomial(time[start:end],y[start:end])
+    error_x,_ = calc_error_SSE(start,end,x,polynomial_x)
+    error_y,_ = calc_error_SSE(start,end,y,polynomial_y)
+    if(end-start < 2*N): 
+        return error_x+error_y, [(polynomial_x,polynomial_y)],[(start,end)]
+    else:
+        q = (start + end)//2
+        sum_error1, polynomial_list1, segments1 = segment_series_simul(time, x,y, start,q-1)
+        sum_error2, polynomial_list2, segments2 = segment_series_simul(time, x,y, q,end)
+        sum_error = sum_error2 + sum_error1
+        if(sum_error < error_x+error_y):
+            return sum_error, polynomial_list1 + polynomial_list2, segments1 + segments2
+        else:
+            return error_x+error_y, [(polynomial_x,polynomial_y)], [(start, end)]
+
+
 E = np.exp(1)
 
 def calc_error_SSE(start_index, end_index, values, polynomial):
