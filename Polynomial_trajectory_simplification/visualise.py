@@ -30,7 +30,6 @@ def create_visualisation(T_num=1000):
 
         
         filename = dir + '/' + traj_filename
-        #print(filename)
         with open(filename, 'r') as f:
 
             lines = f.readlines()
@@ -64,17 +63,22 @@ def create_visualisation(T_num=1000):
     trajs_segmented = []    
 
     for i in tqdm(range(len(trajs)), desc='Segmenting trajectories'):
-        trajs_segmented.append(segment_trajectory_dyn(trajs[i][0], trajs[i][1], trajs[i][2]))
+        trajs_segmented.append(segment_trajectory_simul(trajs[i][0], trajs[i][1], trajs[i][2]))
 
     create_fit_graph_new(trajs_segmented,traj_list)
     
-def create_fit_graph_new(trajs, name):
+def create_fit_graph_new(trajs, names):
     dir = f'{path}Simplified_trajectories_new'
     if not os.path.exists(dir):
         os.makedirs(dir)
 
+    dir2 = f'{path}Traj_data/'
+    if not os.path.exists(dir2):
+        os.makedirs(dir2)
 
-    for traj, name in zip(trajs, name):
+    for traj, name in zip(trajs, names):
+        save_to_file(f"{dir2}{name}",traj[0],traj[1])
+
         lons = []
         
         lats = []
@@ -96,9 +100,42 @@ def create_fit_graph_new(trajs, name):
         plt.savefig(f'{path}Simplified_trajectories_new/{name}')
         plt.close()
 
-def save_to_file(path,polynomials, segments):
+ 
+def save_to_file(path,polynomials,segments):
+    with open(path,'w+') as f:
+        for polynomials, segment in zip(polynomials, segments):
+            f.writelines([f"{segment[0]},{segment[1]}\n",stringify(polynomials[0].coef) + "\n",stringify(polynomials[1].coef) + "\n"])
 
-    return
+def stringify(coef):
+    res = ""
+    for c in coef:
+        res += str(c) + ","
+    return res
+
+def file_to_traj(path):
+    counter = 0
+    segments = []
+    lon_functions = []
+    lat_functions = []
+    with open(path, "r") as f:
+        for line in f:
+            temp = line.split(',')
+            if counter == 0:
+                segments.append((int(temp[0]),int(temp[1])))
+            else:
+                temp = map(int,temp[0:-2])
+                if counter == 1:
+                    lat_functions.append(temp)
+                else:
+                    lon_functions.append(temp)
+            counter = (counter + 1) % 3
+    return segments, lat_functions, lon_functions
+
+
+
+
+
+
 
 
 def create_original_graph(trajs, names):
