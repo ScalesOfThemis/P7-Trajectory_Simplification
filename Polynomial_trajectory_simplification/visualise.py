@@ -322,7 +322,7 @@ def segment_series(time, x, start, end):
 def segment_series_simul(time, x,y, start, end):
     #print(f"{start}, {end}")
     if start == end:
-        return 0, [(np.polynomial.Polynomial(x[start]),np.polynomial.Polynomial(y[start]))], [(start,end)]
+        return 0, [(np.polynomial.Polynomial(x[start]),np.polynomial.Polynomial(y[start]))], [(time[start],time[end])]
     if end - start == 1:
         a1 = (x[end]-x[start])/(time[end]-time[start])
         a2 = (y[end]-y[start])/(time[end]-time[start])
@@ -332,7 +332,7 @@ def segment_series_simul(time, x,y, start, end):
     error_x,_ = calc_error_SSE(start,end,x,polynomial_x)
     error_y,_ = calc_error_SSE(start,end,y,polynomial_y)
     if(end-start < 2*N): 
-        return error_x+error_y, [(polynomial_x,polynomial_y)],[(start,end)]
+        return error_x+error_y, [(polynomial_x,polynomial_y)],[(time[start],time[end])]
     else:
         q = (start + end)//2
         sum_error1, polynomial_list1, segments1 = segment_series_simul(time, x,y, start,q-1)
@@ -341,7 +341,7 @@ def segment_series_simul(time, x,y, start, end):
         if(sum_error < error_x+error_y):
             return sum_error, polynomial_list1 + polynomial_list2, segments1 + segments2
         else:
-            return error_x+error_y, [(polynomial_x,polynomial_y)], [(start, end)]
+            return error_x+error_y, [(polynomial_x,polynomial_y)], [(time[start], time[end])]
 
 
 E = np.exp(1)
