@@ -129,7 +129,7 @@ def file_to_traj(path):
                 else:
                     lon_functions.append(temp)
             counter = (counter + 1) % 3
-    return segments, lat_functions, lon_functions
+    return lon_functions, lat_functions,segments 
 
 def create_original_graph(trajs, names):
     dir = f'{path}Original_trajectories'
