@@ -131,13 +131,6 @@ def file_to_traj(path):
             counter = (counter + 1) % 3
     return segments, lat_functions, lon_functions
 
-
-
-
-
-
-
-
 def create_original_graph(trajs, names):
     dir = f'{path}Original_trajectories'
     if not os.path.exists(dir):
