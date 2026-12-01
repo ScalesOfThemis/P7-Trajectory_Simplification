@@ -131,38 +131,26 @@ def fit_polynomial(x,y):
     # print(f"No suitable polynomial found within degree 0 to {max_deg}.")
     return polynomial[0] 
 
+def partition(alist, indices):
+    return [alist[i:j] for i, j in zip([0]+indices, indices+[None])]
 
 
 def segment_trajectory(lon, lat, time):
 
     # curvatures = calculate_curvature(lat, lon, time)
+    turning_angles = calculate_turning_angles(lon, lat)
 
-    # peaks, properties = find_peaks(
-    # curvatures,
-    # prominence=1000,
-    # distance=5
-    # )
-
-    # indices = peaks
-
-    # curvature_mean = sum(curvatures)/len(curvatures)
-
-    # print(curvature_mean)
-
-    # print(type(curvatures))
-    # indices = [i for i, val in enumerate(curvatures) if abs(val) >= curvature_mean]
-
-
-    turning_angles = calculate_turning_angles(lat, lon)
-
-    
     peaks, properties = find_peaks(
     turning_angles,
+    # curvatures,
     prominence=15,
     distance=1
     )
 
     indices = peaks
+
+    # curvature_mean = sum(curvatures)/len(curvatures)
+    # indices = [i for i, val in enumerate(curvatures) if abs(val) >= curvature_mean]
 
     plt.figure()
     plt.plot(turning_angles)
@@ -172,22 +160,26 @@ def segment_trajectory(lon, lat, time):
 
     plt.figure()
     plt.plot(
-        # lat_spline.__call__(time),
-        # lon_spline.__call__(time)
-        lat,
+        # lon_spline.__call__(time),
+        # lat_spline.__call__(time)
         lon,
+        lat,
         'bo'
     )
     for i in indices :
         plt.plot(
-            lat[i],
             lon[i],
+            lat[i],
             'ro'
         )
     plt.show()
     plt.close()
 
-    return [], [], []
+    lons = partition(lon, indices)
+    lats = partition(lat, indices)
+    times = partition(time, indices)
+
+    return lons, lats, times
 
     
     # if segment_end < segment_upper_bound:
