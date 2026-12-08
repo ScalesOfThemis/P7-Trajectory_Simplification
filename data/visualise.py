@@ -15,7 +15,7 @@ np.set_printoptions(threshold=np.inf)
 
 N = 10 #Lower bound on segment size
 
-path = '../Polynomial_trajectory_simplification/'
+path = '../data/'
 
 def create_visualisation(T_num=1000):
 
@@ -28,11 +28,24 @@ def create_visualisation(T_num=1000):
 
     for traj_filename in tqdm(traj_list, desc='Loading Trajectories'):
 
-        
+       
         filename = dir + '/' + traj_filename
         with open(filename, 'r') as f:
-
+            
             lines = f.readlines()
+            lon = []
+            lat = []
+            time = []
+            '''
+            for line in lines:
+                temp = line.strip().split(' ')
+                if len(temp) < 3:
+                    continue
+                lon.append(float(temp[1]))
+                lat.append(float(temp[0]))
+                time.append(int(temp[2]))
+                trajs.append([lon, lat, time])
+            ''' 
             if len(lines) >=T_num:
                 for i in range(len(lines)//T_num):
                     lon = []
@@ -48,10 +61,10 @@ def create_visualisation(T_num=1000):
                         # traj.append([lon, lat, time])
                     trajs.append([lon, lat, time])
                 cnt += len(lines)//T_num 
-
+                
     create_original_graph(trajs, traj_list)
 
-    
+    '''
     trajs_segmented = []
 
     for i in tqdm(range(len(trajs)), desc='Segmenting trajectories'):
@@ -59,6 +72,7 @@ def create_visualisation(T_num=1000):
         trajs_segmented.append([lons.copy(), lats.copy(), times.copy()])
 
     create_fit_graph(trajs_segmented, traj_list)
+    '''
     
     trajs_segmented = []    
 
@@ -77,7 +91,7 @@ def create_fit_graph_new(trajs, names):
         os.makedirs(dir2)
 
     for traj, name in zip(trajs, names):
-        save_to_file(f"{dir2}{name}",traj[0],traj[1])
+        save_to_file(f"{dir2}{name}",traj[0],traj[1], traj[2])
 
         lons = []
         
@@ -101,10 +115,11 @@ def create_fit_graph_new(trajs, names):
         plt.close()
 
  
-def save_to_file(path,polynomials,segments):
+def save_to_file(path,polynomials,segments,t0):
     with open(path,'w+') as f:
-        for polynomials, segment in zip(polynomials, segments):
-            f.writelines([f"{segment[0]},{segment[1]}\n",stringify(polynomials[0].coef) + "\n",stringify(polynomials[1].coef) + "\n"])
+        f.writelines(f"{t0}\n")
+        for poly, segment in zip(polynomials, segments):
+            f.writelines([f"{segment[0]},{segment[1]}\n",stringify(poly[0].convert().coef) + "\n",stringify(poly[1].convert().coef) + "\n"])
 
 def stringify(coef):
     res = ""
@@ -112,24 +127,46 @@ def stringify(coef):
         res += str(c) + ","
     return res
 
-def file_to_traj(path):
+def file_to_traj_old(path):
     counter = 0
     segments = []
     lon_functions = []
     lat_functions = []
+    t0 = 0
     with open(path, "r") as f:
+        has_read_t0 = False
+
         for line in f:
+            if not has_read_t0:
+                t0 = int(line)
+                has_read_t0 = True
+                continue
             temp = line.split(',')
             if counter == 0:
                 segments.append((int(temp[0]),int(temp[1])))
             else:
-                temp = map(int,temp[0:-2])
+                temp = list(map(float,temp[0:-1]))
                 if counter == 1:
-                    lat_functions.append(temp)
-                else:
                     lon_functions.append(temp)
+                else:
+                    lat_functions.append(temp)
             counter = (counter + 1) % 3
     return lon_functions, lat_functions,segments 
+
+def file_to_traj(path):
+    segments = []
+    lon_functions = []
+    lat_functions = []
+    with open(path, "r") as f:
+        lines = [l.strip() for l in f if l.strip()]
+    t0 = int(lines[0])
+    for i in range(1, len(lines), 3):
+        start, end = lines[i].split(',')
+        segments.append((int(start), int(end)))
+        lon_functions.append([float(c) for c in lines[i + 1].split(',') if c])
+        lat_functions.append([float(c) for c in lines[i + 2].split(',') if c])
+    return lon_functions, lat_functions, segments, t0
+
 
 def create_original_graph(trajs, names):
     dir = f'{path}Original_trajectories'
@@ -213,13 +250,18 @@ def print_point(x,y):
 
 def segment_trajectory_simul(lon, lat, time):
     pre_segmentation = find_jumps(lon,lat)
+
+    #Adjust time
+    new_time = [x-time[0] for x in time]
+
+    
     polynomials = []
     segments = []
     for start, end in pre_segmentation:
-        _, temp_poly, temp_seg = segment_series_simul(time,lon,lat,start,end)
+        _, temp_poly, temp_seg = segment_series_simul(new_time,lon,lat,start,end)
         polynomials = polynomials + temp_poly
         segments = segments + temp_seg
-    return polynomials, segments
+    return polynomials, segments, time[0]
 
 def euclidean_dist(x1,x2,y1,y2):
     return np.sqrt(pow(x2-x1,2)+ pow(y2-y1,2))
@@ -326,7 +368,7 @@ def segment_series_simul(time, x,y, start, end):
     if end - start == 1:
         a1 = (x[end]-x[start])/(time[end]-time[start])
         a2 = (y[end]-y[start])/(time[end]-time[start])
-        return 0, [(np.polynomial.Polynomial([x[start]-time[start]*a1,a1]),np.polynomial.Polynomial([x[start]-time[start]*a2,a2]))], [(start,end)]
+        return 0, [(np.polynomial.Polynomial([x[start]-time[start]*a1,a1]),np.polynomial.Polynomial([x[start]-time[start]*a2,a2]))], [(time[start],time[end])]
     polynomial_x = fit_polynomial(time[start:end],x[start:end])
     polynomial_y = fit_polynomial(time[start:end],y[start:end])
     error_x,_ = calc_error_SSE(start,end,x,polynomial_x)
@@ -413,4 +455,6 @@ def segment_trajectory(lon, lat, time, start_index=0, end_index=None, segment_up
         return segment_trajectory(lon, lat, time, segment_start, segment_end, segment_upper_bound)
 
 
-create_visualisation()
+
+if __name__ == "__main__":
+    create_visualisation()

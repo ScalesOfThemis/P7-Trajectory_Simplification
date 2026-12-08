@@ -3,19 +3,32 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 from pyproj import Transformer
 import numpy as np
+from data.visualise import file_to_traj
+from recreate_points import recreate_points_exact_time, recreate_points
 #todo: Add error/loss between simplified and original, add simplified reconstruction, maybe add assert statement that checks that you are comparing correct data and so on on right timestamps, maybe add tests to check meter conversion, perhaps add PED DED and SAD ask sueprvisor first
 
 #Input folder names for original and simplified trajectories, make sure trajectories have same format and names(might have to change to work with functions)
-original_name = "Geolife_out"
-simplified_name = "Geolife_out"
+original_name = "data/Geolife_out"
+simplified_name = "data/Traj_data"
+
+def load_simplified_traj(folder, orig):
+    trajectories = {}
+    
+    for file in Path(folder).iterdir():
+        if file.is_file():
+            
+            
+            trajectories[file.name] = recreate_points_exact_time(file_to_traj(file),orig[file.name][:,2])
+            
+    return trajectories
 
 def load_data(folder):
     trajectories = {}
 
     for file in Path(folder).iterdir():
         if file.is_file():
-            trajectories[file.name] = np.loadtxt(file)
-
+            trajectories[file.name] = np.loadtxt(file)[:1000]
+        
     return trajectories
 
 def rmse_trajectory(trajectory, trajectory2):
@@ -59,7 +72,7 @@ st.set_page_config(layout="wide")
 st.title("Trajectory Viewer")
 
 orig_trajectories = load_data(original_name)
-simp_trajectories = load_data(simplified_name)
+simp_trajectories = load_simplified_traj(simplified_name, orig_trajectories)
 
 col1, col2 = st.columns(2)
 
@@ -70,6 +83,7 @@ selected_name = st.selectbox(
 
 original = orig_trajectories[selected_name]
 simplified = simp_trajectories[selected_name]
+print(f"{original.shape},{simplified.shape}")
 
 transformer_original = get_transformer(original)
 
@@ -77,6 +91,7 @@ original_meters = trajectory_to_meters(original, transformer_original)
 simplified_meters = trajectory_to_meters(simplified, transformer_original)
 
 #RMSE
+print(f"{original_meters.shape},{simplified_meters.shape}")
 rmse_meters = rmse_trajectory(original_meters, simplified_meters)
 rmse_degrees = rmse_trajectory(original, simplified)
 st.metric("RMSE (meters)", f"{rmse_meters:.6f}")
@@ -93,6 +108,7 @@ max_sed_meters = max_sed_trajectory(original_meters, simplified_meters)
 max_sed_degrees = max_sed_trajectory(original, simplified)
 st.metric("Max SED (meters)", f"{max_sed_meters:.6f}")
 st.metric("Max SED (degrees)", f"{max_sed_degrees:.6f}")
+
 
 with col1:
     fig1, ax1 = plt.subplots()
