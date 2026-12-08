@@ -1,6 +1,8 @@
 import os
 import numpy as np
 
+from utilities import convert_to_local_coordinates
+
 # Input and output directories
 INPUT_DIR = "../TrajData/Geolife_out"
 OUTPUT_DIR = "../TrajData/Geolife_curvature_out"
@@ -21,18 +23,7 @@ def calculate_three_point_curvature(lat, lon):
         return curvature
 
     # Convert latitude and longitude into local metre coordinates
-    mean_lat = np.radians(np.mean(lat))
-
-    x = (
-        EARTH_RADIUS
-        * np.radians(lon - np.mean(lon))
-        * np.cos(mean_lat)
-    )
-
-    y = (
-        EARTH_RADIUS
-        * np.radians(lat - np.mean(lat))
-    )
+    x, y = convert_to_local_coordinates(lon, lat)
 
     # Calculate curvature for every interior point
     for i in range(1, n - 1):

@@ -1,9 +1,9 @@
 import os
 import numpy as np
 import matplotlib.pyplot as plt
-from curvature_5_points import calculate_five_point_curvature
-from curvature_7_points import calculate_seven_point_curvature
-from curvature_3_points import calculate_three_point_curvature, EARTH_RADIUS
+from Polynomial_trajectory_simplification.curvature_5_points import calculate_five_point_curvature
+from Polynomial_trajectory_simplification.curvature_7_points import calculate_seven_point_curvature
+from Polynomial_trajectory_simplification.curvature_3_points import calculate_three_point_curvature, EARTH_RADIUS
 from scipy.signal import find_peaks
 
 # Load the first 1,000 points from the same GeoLife trajectory.
