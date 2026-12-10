@@ -1,0 +1,1 @@
+average mrse: inf, average mrse in deg: 5.433062236894599average max sed: inf, average max sed in deg: 56.687242662835935

@@ -21,13 +21,13 @@ def recreate_points_exact_time(polynomials, time):
     counter = 0
     
     res = np.empty((len(time),3))
-
+    
     for i in range(len(time)):
         
         t = time[i] - t0
         
         if t > curr_seq[1]:
-            print(f"{t},{curr_seq[1]}")
+            #print(f"{t},{curr_seq[1]}")
             counter = counter + 1
             curr_seq = segments[counter]
             curr_lats = lats[counter]
