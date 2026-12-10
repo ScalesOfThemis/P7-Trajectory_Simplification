@@ -1,0 +1,125 @@
+import numpy as np
+from pathlib import Path
+from pyproj import Transformer
+from recreate_points import recreate_points_exact_time
+from data.visualise import file_to_traj
+
+def load_simplified_traj(folder, orig):
+    trajectories = {}
+    failed = 0
+    for file in Path(folder).iterdir():
+        if file.is_file():     
+            try:
+                trajectories[file.name] = recreate_points_exact_time(file_to_traj(file),orig[file.name][:,2])
+            except:
+                failed += 1
+                print(f"{file.name}")
+    print(f"failed: {failed}")
+    return trajectories
+
+def load_data(folder):
+    trajectories = {}
+
+    for file in Path(folder).iterdir():
+        if file.is_file():
+            temp = np.loadtxt(file)
+            num_lines = (temp.shape[0]//1000)*1000
+            trajectories[file.name] = temp[:num_lines]
+
+        
+    return trajectories
+
+def rmse_trajectory(trajectory, trajectory2):
+
+    x = trajectory[:,1] - trajectory2[:,1] #longitude
+    y = trajectory[:,0] - trajectory2[:,0] #latitude
+
+    return np.sqrt(np.mean(x**2 + y**2))
+
+def mean_sed_trajectory(trajectory, trajectory2):
+    x = trajectory[:,1] - trajectory2[:,1] #longitude
+    y = trajectory[:,0] - trajectory2[:,0] #latitude
+    return np.mean(np.sqrt(x**2 + y**2))
+
+def max_sed_trajectory(trajectory, trajectory2):
+    x = trajectory[:, 1] - trajectory2[:, 1]  # longitude
+    y = trajectory[:, 0] - trajectory2[:, 0]  # latitude
+    return np.max(np.sqrt(x ** 2 + y ** 2))
+
+def get_transformer(trajectory):
+    mean_longitude = np.mean(trajectory[:, 1])
+    mean_latitude = np.mean(trajectory[:, 0])
+    zone = int(np.floor((mean_longitude + 180) / 6) + 1)
+    epsg = (32600 if mean_latitude >= 0 else 32700) + zone
+
+    return Transformer.from_crs(
+        "EPSG:4326",
+        f"EPSG:{epsg}",
+        always_xy=True)
+
+def trajectory_to_meters(trajectory,transformer):
+
+    latitude = trajectory[:,0]
+    longitude = trajectory[:,1]
+    timestamp = trajectory[:,2]
+    x, y = transformer.transform(longitude, latitude)
+
+    return np.column_stack((x,y,timestamp))
+
+
+
+def generate_loss_report(original, simplified):
+    rmse_loss = []
+    mean_sed_loss = []
+    max_sed_loss = []
+
+    rmse_loss_deg = []
+    mean_sed_loss_deg = []
+    max_sed_loss_deg = []
+
+    for traj in simplified:
+        orig = original[traj]
+        simple = simplified[traj]
+        
+        orig_transformer = get_transformer(orig)
+
+        original_meters = trajectory_to_meters(orig, orig_transformer)
+        simplified_meters = trajectory_to_meters(simple,orig_transformer)
+
+        rmse_loss.append(rmse_trajectory(original_meters,simplified_meters))
+        rmse_loss_deg.append(rmse_trajectory(orig,simple))
+
+        mean_sed_loss.append(mean_sed_trajectory(original_meters,simplified_meters))
+        mean_sed_loss_deg.append(mean_sed_trajectory(orig,simple))
+
+        max_sed_loss.append(max_sed_trajectory(original_meters,simplified_meters))
+        max_sed_loss_deg.append(max_sed_trajectory(orig,simple))
+
+    average_mrse = sum(rmse_loss)/len(rmse_loss)
+    average_mrse_deg = sum(rmse_loss_deg)/len(rmse_loss_deg)
+    
+    average_max_sed = sum(max_sed_loss)/len(max_sed_loss)
+    average_max_sed_deg = sum(max_sed_loss_deg)/len(max_sed_loss_deg)
+
+    with open("loss_report.txt","w") as file:
+        file.writelines(f"average mrse: {average_mrse}, average mrse in deg: {average_mrse_deg}")
+        file.writelines(f"average max sed: {average_max_sed}, average max sed in deg: {average_max_sed_deg}")
+        
+
+
+
+
+
+    
+    
+
+
+
+if __name__ == "__main__":
+    original_name = "data/Geolife_out"
+    simplified_name = "data/Traj_data"
+
+    orig = load_data(original_name)
+    simple = load_simplified_traj(simplified_name,orig)
+
+    generate_loss_report(orig, simple)

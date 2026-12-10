@@ -25,7 +25,7 @@ def create_visualisation(T_num=1000):
     traj_list = sorted(os.listdir(dir))  
     trajs = []
     cnt = 0
-
+    used_trajs = []
     for traj_filename in tqdm(traj_list, desc='Loading Trajectories'):
 
        
@@ -47,10 +47,8 @@ def create_visualisation(T_num=1000):
                 trajs.append([lon, lat, time])
             ''' 
             if len(lines) >=T_num:
+                used_trajs.append(traj_filename)
                 for i in range(len(lines)//T_num):
-                    lon = []
-                    lat = []
-                    time = []
                     for line in lines[i*T_num:i*T_num+T_num]:
                         temp = line.strip().split(' ')
                         if len(temp) < 3:
@@ -59,11 +57,11 @@ def create_visualisation(T_num=1000):
                         lat.append(float(temp[0]))
                         time.append(int(temp[2]))
                         # traj.append([lon, lat, time])
-                    trajs.append([lon, lat, time])
+                    
                 cnt += len(lines)//T_num 
-                
+                trajs.append([lon, lat, time])
     create_original_graph(trajs, traj_list)
-
+    traj_list = used_trajs
     '''
     trajs_segmented = []
 
