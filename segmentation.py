@@ -8,6 +8,7 @@ from scipy.interpolate import make_smoothing_spline, BSpline
 from scipy.signal import find_peaks
 from sys import getsizeof
 from math import sqrt
+from utilities import save_to_file
 # from curve_fitter import fit_polynomial
 np.set_printoptions(threshold=np.inf)
 
@@ -15,7 +16,7 @@ lon_segments = []
 lat_segments = []
 time_segments = []
 
-path = '../P8-Trajectory_Simplification/'
+path = 'data/'
 
 def segment_trajectories(T_num=1000):
 
@@ -25,6 +26,7 @@ def segment_trajectories(T_num=1000):
     traj_list = sorted(os.listdir(dir))  
     trajs = []
     cnt = 0
+    used_trajs = []
 
     for traj_filename in tqdm(traj_list, desc='Loading Trajectories'):
 
@@ -35,6 +37,7 @@ def segment_trajectories(T_num=1000):
 
             lines = f.readlines()
             if len(lines) >=T_num:
+                used_trajs.append(traj_filename)
                 for i in range(len(lines)//T_num):
                     lon = []
                     lat = []
@@ -47,7 +50,7 @@ def segment_trajectories(T_num=1000):
                         lat.append(float(temp[0]))
                         time.append(int(temp[2]))
                         # traj.append([lon, lat, time])
-                    trajs.append([lon, lat, time])
+                trajs.append([lon, lat, time])
                 cnt += len(lines)//T_num 
 
     # create_original_graph(trajs, traj_list)
@@ -55,13 +58,28 @@ def segment_trajectories(T_num=1000):
 
     trajs_segmented = []
 
-    for i in [0]: #tqdm(range(len(trajs)), desc='Segmenting trajectories'):
-        lons, lats, times = segment_trajectory(trajs[i][0], trajs[i][1], trajs[i][2])
+    for traj,name in zip(trajs,traj_list): 
+        lons, lats, times = segment_trajectory(traj[0], traj[1], traj[2])
         trajs_segmented.append([lons.copy(), lats.copy(), times.copy()])
+        t0 = times[0][0]
+        for i in range(len(times)):
+            times[i] = [t-t0 for t in times[i]]
+        
+        traj_polynomials = [(fit_polynomial(time,lon),fit_polynomial(time,lat)) for lon, lat, time in zip(lons,lats,times)]
+        
+        time_tuple_segments = [(segment[0],segment[-1]) for segment in times]
+
+        if not os.path.isdir("data/traj_data_new"):
+            os.mkdir("data/traj_data_new")
+
+
+        save_to_file(f"data/traj_data_new/{name}",traj_polynomials,time_tuple_segments,t0)
+
         lon_segments.clear()
         lat_segments.clear()
         time_segments.clear()
 
+    
     # create_fit_graph(trajs_segmented,traj_list)
 
 
@@ -132,8 +150,17 @@ def fit_polynomial(x,y):
     return polynomial[0] 
 
 def partition(alist, indices):
-    return [alist[i:j] for i, j in zip([0]+indices, indices+[None])]
+    return [alist[i:j] for i, j in zip([0]+indices, indices)]
 
+def partition_new(alist, indices):
+    start = 0
+    part = []
+    for index in indices:
+        part.append(alist[start:index])
+        start = index + 1
+    return part
+
+    
 
 def segment_trajectory(lon, lat, time):
 
@@ -175,9 +202,9 @@ def segment_trajectory(lon, lat, time):
     plt.show()
     plt.close()
 
-    lons = partition(lon, indices)
-    lats = partition(lat, indices)
-    times = partition(time, indices)
+    lons = partition_new(lon, indices)
+    lats = partition_new(lat, indices)
+    times = partition_new(time, indices)
 
     return lons, lats, times
 
@@ -244,5 +271,5 @@ def calculate_turning_angles(x, y):
     return np.degrees(angles)
         
 
-
-segment_trajectories()
+if __name__ == "__main__":
+    segment_trajectories()

@@ -1,7 +1,6 @@
 import streamlit as st
 import matplotlib.pyplot as plt
 import numpy as np
-from data.visualise import file_to_traj
 from recreate_points import recreate_points_exact_time
 #from utilies import rmse_trajectory, max_sed_trajectory, mean_sed_trajectory, load_simplified_traj, load_data
 import utilities as util
@@ -10,7 +9,7 @@ import utilities as util
 
 #Input folder names for original and simplified trajectories, make sure trajectories have same format and names(might have to change to work with functions)
 original_name = "data/Geolife_out"
-simplified_name = "data/Traj_data"
+simplified_name = "data/traj_data_new"
 
 
 st.set_page_config(layout="wide")
