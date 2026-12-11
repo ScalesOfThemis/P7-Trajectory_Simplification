@@ -1,11 +1,12 @@
 import os
+from pathlib import Path
 from time import time
 from  tqdm import tqdm
 import matplotlib.pyplot as plt
 import numpy as np
-from utilities import fit_polynomial, cosine_relation
-from curvature_5_points import calculate_five_point_curvature
-from error_based_segmentation import segment_series, segment_series_simul, segment_trajectory
+from Polynomial_trajectory_simplification.utilities import fit_polynomial, cosine_relation
+from Polynomial_trajectory_simplification.curvature_5_points import calculate_five_point_curvature
+from Polynomial_trajectory_simplification.error_based_segmentation import segment_series, segment_series_simul, segment_trajectory
 from sys import getsizeof
 from haversine import haversine, Unit
 from scipy.signal import find_peaks
@@ -15,11 +16,11 @@ np.set_printoptions(threshold=np.inf)
 
 N = 10 #Lower bound on segment size
 
-path = '../Polynomial_trajectory_simplification/'
+BASE_DIR = Path(__file__).resolve().parent
 
 def simplify_trajectories(T_num=1000):
 
-    dir = f'{path}Geolife_out'
+    dir = BASE_DIR / "Geolife_out"
     # I think I am doing something wrong in terms of what trajs contains, as it does not have the same length as traj_list, will look into it later
     traj_list = sorted(os.listdir(dir))  
     trajs = []
@@ -28,7 +29,7 @@ def simplify_trajectories(T_num=1000):
     for traj_filename in tqdm(traj_list, desc='Loading Trajectories'):
 
         
-        filename = dir + '/' + traj_filename
+        filename = dir / traj_filename
         with open(filename, 'r') as f:
 
             lines = f.readlines()

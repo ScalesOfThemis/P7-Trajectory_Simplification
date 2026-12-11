@@ -1,7 +1,7 @@
 import os
 import numpy as np
 
-from utilities import convert_to_local_coordinates
+from Polynomial_trajectory_simplification.utilities import convert_to_local_coordinates
 
 # Input and output directories
 INPUT_DIR = "../TrajData/Geolife_out"

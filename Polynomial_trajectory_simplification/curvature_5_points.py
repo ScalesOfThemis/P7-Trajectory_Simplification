@@ -1,7 +1,7 @@
 import numpy as np
 from Polynomial_trajectory_simplification.curvature_3_points import EARTH_RADIUS
 import matplotlib.pyplot as plt
-from utilities import convert_to_local_coordinates
+from Polynomial_trajectory_simplification.utilities import convert_to_local_coordinates
 from scipy.optimize import least_squares
 
 #calculate the residuals between the fitted circle and the actual points

@@ -1,5 +1,5 @@
 import numpy as np
-from utilities import fit_polynomial
+from Polynomial_trajectory_simplification.utilities import fit_polynomial
 
 def segment_series(time, x, start, end, N):
     if start == end:

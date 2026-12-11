@@ -1,6 +1,7 @@
 import numpy as np
 
-from Polynomial_trajectory_simplification.curvature_3_points import EARTH_RADIUS
+# Earth's approximate radius in metres
+EARTH_RADIUS = 6371000
 
 def fit_polynomial(x,y):
     max_deg = len(x)*2//3
