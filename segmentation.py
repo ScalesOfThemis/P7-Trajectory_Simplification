@@ -1,5 +1,4 @@
 import os
-import sys
 from time import time
 from  tqdm import tqdm
 import matplotlib.pyplot as plt
@@ -7,16 +6,13 @@ import numpy as np
 from scipy.interpolate import make_smoothing_spline, BSpline
 from scipy.signal import find_peaks
 from sys import getsizeof
-from math import sqrt
-from utilities import save_to_file
-# from curve_fitter import fit_polynomial
 np.set_printoptions(threshold=np.inf)
 
 lon_segments = []
 lat_segments = []
 time_segments = []
 
-path = 'data/'
+path = '../P7-Trajectory_Simplification/'
 
 def segment_trajectories(T_num=1000):
 
