@@ -2,7 +2,6 @@ import numpy as np
 from pathlib import Path
 from pyproj import Transformer
 from recreate_points import recreate_points_exact_time
-from data.visualise import file_to_traj
 
 def load_simplified_traj(folder, orig):
     trajectories = {}
@@ -28,6 +27,33 @@ def load_data(folder):
 
         
     return trajectories
+
+def file_to_traj(path):
+    segments = []
+    lon_functions = []
+    lat_functions = []
+    with open(path, "r") as f:
+        lines = [l.strip() for l in f if l.strip()]
+    t0 = int(lines[0])
+    for i in range(1, len(lines), 3):
+        start, end = lines[i].split(',')
+        segments.append((int(start), int(end)))
+        lon_functions.append([float(c) for c in lines[i + 1].split(',') if c])
+        lat_functions.append([float(c) for c in lines[i + 2].split(',') if c])
+    return lon_functions, lat_functions, segments, t0
+
+
+def save_to_file(path,polynomials,segments,t0):
+    with open(path,'w') as f:
+        f.writelines(f"{t0}\n")
+        for poly, segment in zip(polynomials, segments):
+            f.writelines([f"{segment[0]},{segment[1]}\n",stringify(poly[0].convert().coef) + "\n",stringify(poly[1].convert().coef) + "\n"])
+
+def stringify(coef):
+    res = ""
+    for c in coef:
+        res += str(c) + ","
+    return res
 
 def rmse_trajectory(trajectory, trajectory2):
 
@@ -104,16 +130,6 @@ def generate_loss_report(original, simplified):
     with open("loss_report.txt","w") as file:
         file.writelines(f"average mrse: {average_mrse}, average mrse in deg: {average_mrse_deg}")
         file.writelines(f"average max sed: {average_max_sed}, average max sed in deg: {average_max_sed_deg}")
-        
-
-
-
-
-
-    
-    
-
-
 
 if __name__ == "__main__":
     original_name = "data/Geolife_out"

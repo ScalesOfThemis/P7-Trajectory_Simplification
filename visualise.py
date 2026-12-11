@@ -11,6 +11,8 @@ from haversine import haversine, Unit
 # from curve_fitter import fit_polynomial
 np.set_printoptions(threshold=np.inf)
 
+from utilities import save_to_file
+
 
 
 N = 10 #Lower bound on segment size
@@ -111,59 +113,6 @@ def create_fit_graph_new(trajs, names):
 
         plt.savefig(f'{path}Simplified_trajectories_new/{name}')
         plt.close()
-
- 
-def save_to_file(path,polynomials,segments,t0):
-    with open(path,'w+') as f:
-        f.writelines(f"{t0}\n")
-        for poly, segment in zip(polynomials, segments):
-            f.writelines([f"{segment[0]},{segment[1]}\n",stringify(poly[0].convert().coef) + "\n",stringify(poly[1].convert().coef) + "\n"])
-
-def stringify(coef):
-    res = ""
-    for c in coef:
-        res += str(c) + ","
-    return res
-
-def file_to_traj_old(path):
-    counter = 0
-    segments = []
-    lon_functions = []
-    lat_functions = []
-    t0 = 0
-    with open(path, "r") as f:
-        has_read_t0 = False
-
-        for line in f:
-            if not has_read_t0:
-                t0 = int(line)
-                has_read_t0 = True
-                continue
-            temp = line.split(',')
-            if counter == 0:
-                segments.append((int(temp[0]),int(temp[1])))
-            else:
-                temp = list(map(float,temp[0:-1]))
-                if counter == 1:
-                    lon_functions.append(temp)
-                else:
-                    lat_functions.append(temp)
-            counter = (counter + 1) % 3
-    return lon_functions, lat_functions,segments 
-
-def file_to_traj(path):
-    segments = []
-    lon_functions = []
-    lat_functions = []
-    with open(path, "r") as f:
-        lines = [l.strip() for l in f if l.strip()]
-    t0 = int(lines[0])
-    for i in range(1, len(lines), 3):
-        start, end = lines[i].split(',')
-        segments.append((int(start), int(end)))
-        lon_functions.append([float(c) for c in lines[i + 1].split(',') if c])
-        lat_functions.append([float(c) for c in lines[i + 2].split(',') if c])
-    return lon_functions, lat_functions, segments, t0
 
 
 def create_original_graph(trajs, names):
