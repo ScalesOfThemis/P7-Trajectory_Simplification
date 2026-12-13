@@ -2,6 +2,7 @@ import numpy as np
 from pathlib import Path
 from pyproj import Transformer
 from recreate_points import recreate_points_exact_time
+import os
 
 def load_simplified_traj(folder, orig):
     trajectories = {}
@@ -91,6 +92,12 @@ def trajectory_to_meters(trajectory,transformer):
     x, y = transformer.transform(longitude, latitude)
 
     return np.column_stack((x,y,timestamp))
+
+def compression_rate(original_file, compressed_file):
+    original_size = os.path.getsize(original_file)
+    compressed_size = os.path.getsize(compressed_file)
+
+    return compressed_size / original_size
 
 
 
