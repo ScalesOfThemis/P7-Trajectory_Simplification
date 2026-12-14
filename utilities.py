@@ -7,13 +7,15 @@ def load_simplified_traj(folder, orig):
     trajectories = {}
     failed = 0
     for file in Path(folder).iterdir():
-        if file.is_file():     
+        if file.is_file():
+            trajectories[file.name] = recreate_points_exact_time(file_to_traj(file),orig[file.name][:,2])
+            '''     
             try:
                 trajectories[file.name] = recreate_points_exact_time(file_to_traj(file),orig[file.name][:,2])
             except:
                 failed += 1
                 print(f"{file.name}")
-    print(f"failed: {failed}")
+            '''
     return trajectories
 
 def load_data(folder):
@@ -21,11 +23,8 @@ def load_data(folder):
 
     for file in Path(folder).iterdir():
         if file.is_file():
-            temp = np.loadtxt(file)
-            num_lines = (temp.shape[0]//1000)*1000
-            trajectories[file.name] = temp[:num_lines]
+            trajectories[file.name] =  np.loadtxt(file)
 
-        
     return trajectories
 
 def file_to_traj(path):
@@ -102,8 +101,8 @@ def generate_loss_report(original, simplified):
     rmse_loss_deg = []
     mean_sed_loss_deg = []
     max_sed_loss_deg = []
-
     for traj in simplified:
+
         orig = original[traj]
         simple = simplified[traj]
         
@@ -128,12 +127,14 @@ def generate_loss_report(original, simplified):
     average_max_sed_deg = sum(max_sed_loss_deg)/len(max_sed_loss_deg)
 
     with open("loss_report.txt","w") as file:
+        l = [f"{traj}; max_sed: {max_sed}, mean_sed: {mean_sed}\n" for max_sed, mean_sed, traj in zip(max_sed_loss_deg, mean_sed_loss_deg, simplified)]
+        file.writelines(l)
         file.writelines(f"average mrse: {average_mrse}, average mrse in deg: {average_mrse_deg}")
         file.writelines(f"average max sed: {average_max_sed}, average max sed in deg: {average_max_sed_deg}")
 
 if __name__ == "__main__":
-    original_name = "data/Geolife_out"
-    simplified_name = "data/Traj_data"
+    original_name = "Polynomial_trajectory_simplification/Geolife_out"
+    simplified_name = "data/traj_data_new"
 
     orig = load_data(original_name)
     simple = load_simplified_traj(simplified_name,orig)

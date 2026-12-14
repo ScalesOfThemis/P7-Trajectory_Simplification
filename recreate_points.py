@@ -27,7 +27,6 @@ def recreate_points_exact_time(polynomials, time):
         t = time[i] - t0
         
         if t > curr_seq[1]:
-            #print(f"{t},{curr_seq[1]}")
             counter = counter + 1
             curr_seq = segments[counter]
             curr_lats = lats[counter]

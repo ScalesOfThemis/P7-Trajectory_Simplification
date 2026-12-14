@@ -27,33 +27,34 @@ def simplify_trajectories(T_num=1000):
     cnt = 0
 
     for traj_filename in tqdm(traj_list, desc='Loading Trajectories'):
-
         
         filename = dir / traj_filename
         with open(filename, 'r') as f:
-
+            
             lines = f.readlines()
-            if len(lines) >=T_num:
-                for i in range(len(lines)//T_num):
-                    lon = []
-                    lat = []
-                    time = []
-                    for line in lines[i*T_num:i*T_num+T_num]:
-                        temp = line.strip().split(' ')
-                        if len(temp) < 3:
-                            continue
-                        lon.append(float(temp[1]))
-                        lat.append(float(temp[0]))
-                        time.append(int(temp[2]))
-                        # traj.append([lon, lat, time])
-                    trajs.append([lon, lat, time])
-                cnt += len(lines)//T_num 
-    
+            
+            lon = []
+            lat = []
+            time = []
+            for line in lines:
+
+                
+                temp = line.strip().split(' ')
+                if len(temp) < 3:
+                    continue
+                lon.append(float(temp[1]))
+                lat.append(float(temp[0]))
+                time.append(int(temp[2]))
+
+            trajs.append([lon, lat, time, traj_filename])
     trajs_segmented = []
 
     for i in tqdm(range(len(trajs)), desc='Segmenting trajectories'):
-        lons, lats, times = segment_trajectory(trajs[i][0], trajs[i][1], trajs[i][2])
-        trajs_segmented.append([lons.copy(), lats.copy(), times.copy()])
+        polynomials, times = fit_polynomials_to_segments(trajs[i][0], trajs[i][1], trajs[i][2])
+        save_to_file("data/traj_data_new/"+trajs[i][3],polynomials,times, trajs[i][2][0])
+        
+        #trajs_segmented.append([polynomials.copy(),times.copy()])
+    
 
     
     # trajs_segmented = []    
@@ -62,10 +63,11 @@ def simplify_trajectories(T_num=1000):
     #     trajs_segmented.append(segment_trajectory_simul(trajs[i][0], trajs[i][1], trajs[i][2]))
 
  
-def save_to_file(path,polynomials,segments):
-    with open(path,'w+') as f:
-        for polynomials, segment in zip(polynomials, segments):
-            f.writelines([f"{segment[0]},{segment[1]}\n",stringify(polynomials[0].coef) + "\n",stringify(polynomials[1].coef) + "\n"])
+def save_to_file(path,polynomials,segments,t0):
+    with open(path,'w') as f:
+        f.writelines(f"{t0}\n")
+        for poly, segment in zip(polynomials, segments):
+            f.writelines([f"{segment[0]},{segment[1]}\n",stringify(poly[0].convert().coef) + "\n",stringify(poly[1].convert().coef) + "\n"])
 
 def stringify(coef):
     res = ""
@@ -137,7 +139,6 @@ def find_jumps(lon, lat):
                 dist = haversine((lat[i-1],lon[i-1]),(lat[i+1],lon[i+1]), unit=Unit.METERS)
                 # dist = euclidean_dist(lon[i+1],lon[i-1],lat[i+1],lat[i-1])
                 angle_arr.append(cosine_relation(dist_arr[i - 1], dist_arr[i], dist))
-    maxv = max(dist_arr) # consider getting rid of this
 
     avg = 0
     for i in range(len(dist_arr)):
@@ -178,12 +179,39 @@ def construct_segments(jumps,end):
     segments.append((start,end))
     return segments
 
+def polynomial_handler(lon,lat, time, start, end):
+    if end == start:
+        segment = (start,end)
+        polynomial = (
+            np.polynomial.Polynomial(lon[start]),
+            np.polynomial.Polynomial(lat[start])
+        )
+    elif end - start == 1:
+        segment = (start,end)
+        a1 = (lon[end]-lon[start])/(time[end]-time[start])
+        a2 = (lat[end]-lat[start])/(time[end]-time[start])
+        polynomial = (
+            np.polynomial.Polynomial([lon[start]-time[start]*a1,a1]),
+            np.polynomial.Polynomial([lat[start]-time[start]*a2,a2])
+        )
+    else:
+        return None, None, False
+
+    return segment, polynomial, True
+
+
 def fit_polynomials_to_segments(lon, lat, time):
+    time = [t - time[0] for t in time]
     pre_segmentation = find_jumps(lon, lat)
     segments = []
     polynomials = []
     for start, end in pre_segmentation:
         # Handle short segments and outliers
+        segment, polynomial, cont= polynomial_handler(lon,lat,time,start,end)
+        if(cont):
+            segments.append(segment)
+            polynomials.append(polynomial)
+            continue
         if end - start < 5:
             segments.append((start, end))
             polynomials.append((
@@ -191,21 +219,36 @@ def fit_polynomials_to_segments(lon, lat, time):
                 fit_polynomial(time[start:end], lat[start:end])
             ))
             continue
-
-        curvature = calculate_five_point_curvature(lon[start:end], lat[start:end], time[start:end])
+        
+        curvature = calculate_five_point_curvature(lon[start:end], lat[start:end])
         peaks = find_peaks(curvature, prominence=0.01)
-        for peak in peaks[0]:
+        s_peaks = sorted(start + p for p in peaks[0])
+        for peak in s_peaks:
+            segment, polynomial, cont = polynomial_handler(lon,lat,time,start,peak)
+            if(cont):
+                segments.append(segment)
+                polynomials.append(polynomial)
+                start = peak
+                continue
+            
             segments.append((start, peak))
             polynomials.append((
                 fit_polynomial(time[start:peak], lon[start:peak]),
                 fit_polynomial(time[start:peak], lat[start:peak])
             ))
             start = peak
+        segment, polynomial, cont = polynomial_handler(lon,lat,time,start,end)
+        if cont:
+            segments.append(segment)
+            polynomials.append(polynomial)
+            continue
         segments.append((start, end))
         polynomials.append((
             fit_polynomial(time[start:end], lon[start:end]),
             fit_polynomial(time[start:end], lat[start:end])
         ))
+    last = len(time) - 1
+    segments = [(time[min(s, last)], time[min(e, last)]) for s, e in segments]
     return polynomials, segments
 
 simplify_trajectories()

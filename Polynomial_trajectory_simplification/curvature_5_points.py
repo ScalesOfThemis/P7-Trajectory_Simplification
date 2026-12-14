@@ -35,17 +35,22 @@ def calculate_five_point_curvature(lat, lon):
         # find the point that is farthest from the line connecting the first and last points
         dx= x_points - x_points[0]
         dy= y_points - y_points[0]
-        distances = np.abs((y_points[-1] - y_points[0]) * x_points - (x_points[-1] - x_points[0]) * y_points + x_points[-1] * y_points[0] - y_points[-1] * x_points[0]) / np.sqrt((y_points[-1] - y_points[0]) ** 2 + (x_points[-1] - x_points[0]) ** 2)
-        max_distance = np.max(distances)
-        max_index = np.argmax(distances)
 
-        #Curvature is undefined if the maximum distance is zero (all points are collinear)
-        if max_distance <= 0:
+        den = np.sqrt((y_points[-1] - y_points[0]) ** 2 + (x_points[-1] - x_points[0]) ** 2)
+        if  den != 0 and den != np.inf and den != np.nan:
+            distances = np.abs((y_points[-1] - y_points[0]) * x_points - (x_points[-1] - x_points[0]) * y_points + x_points[-1] * y_points[0] - y_points[-1] * x_points[0]) / den
+            max_distance = np.max(distances)
+            max_index = np.argmax(distances)
+            if max_distance <= 0:
+                curvature[i] = 0.0 
+                continue
+            u_x = dx[max_index] / max_distance
+            u_y = dy[max_index] / max_distance
+        else: #Curvature is undefined if the maximum distance is zero (all points are collinear)
             curvature[i] = 0.0 
             continue
-        else:
-           u_x = dx[max_index] / max_distance
-           u_y = dy[max_index] / max_distance
+            
+
 
         # check for collinearity by calculating the cross product
         cross_product = u_x * dy - u_y * dx 
