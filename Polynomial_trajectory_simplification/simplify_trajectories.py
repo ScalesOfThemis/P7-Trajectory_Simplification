@@ -220,7 +220,7 @@ def fit_polynomials_to_segments(lon, lat, time):
             ))
             continue
         
-        curvature = calculate_five_point_curvature(lon[start:end], lat[start:end])
+        curvature = calculate_five_point_curvature(lat[start:end],lon[start:end])
         peaks = find_peaks(curvature, prominence=0.01)
         s_peaks = sorted(start + p for p in peaks[0])
         for peak in s_peaks:

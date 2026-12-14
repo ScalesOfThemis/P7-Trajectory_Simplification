@@ -49,9 +49,7 @@ def calculate_five_point_curvature(lat, lon):
         else: #Curvature is undefined if the maximum distance is zero (all points are collinear)
             curvature[i] = 0.0 
             continue
-            
-
-
+        
         # check for collinearity by calculating the cross product
         cross_product = u_x * dy - u_y * dx 
 
