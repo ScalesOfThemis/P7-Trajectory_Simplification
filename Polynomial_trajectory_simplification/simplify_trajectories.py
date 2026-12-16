@@ -214,14 +214,17 @@ def fit_polynomials_to_segments(lon, lat, time):
             continue
         if end - start < 5:
             segments.append((start, end))
-            polynomials.append((
-                fit_polynomial(time[start:end], lon[start:end]),
-                fit_polynomial(time[start:end], lat[start:end])
-            ))
+            polynomials.append(
+                fit_polynomial(lon[start:end], lat[start:end], time[start:end])
+                # (
+                # fit_polynomial(time[start:end], lon[start:end]),
+                # fit_polynomial(time[start:end], lat[start:end])
+            # )
+            )
             continue
         
         curvature = calculate_five_point_curvature(lat[start:end],lon[start:end])
-        peaks = find_peaks(curvature, prominence=0.01)
+        peaks = find_peaks(curvature, prominence=0.015)
         s_peaks = sorted(start + p for p in peaks[0])
         for peak in s_peaks:
             segment, polynomial, cont = polynomial_handler(lon,lat,time,start,peak)
@@ -232,10 +235,13 @@ def fit_polynomials_to_segments(lon, lat, time):
                 continue
             
             segments.append((start, peak))
-            polynomials.append((
-                fit_polynomial(time[start:peak], lon[start:peak]),
-                fit_polynomial(time[start:peak], lat[start:peak])
-            ))
+            polynomials.append(
+                fit_polynomial(lon[start:end], lat[start:end], time[start:end])
+            #     (
+            #     fit_polynomial(time[start:peak], lon[start:peak]),
+            #     fit_polynomial(time[start:peak], lat[start:peak])
+            # )
+            )
             start = peak
         segment, polynomial, cont = polynomial_handler(lon,lat,time,start,end)
         if cont:
@@ -243,10 +249,13 @@ def fit_polynomials_to_segments(lon, lat, time):
             polynomials.append(polynomial)
             continue
         segments.append((start, end))
-        polynomials.append((
-            fit_polynomial(time[start:end], lon[start:end]),
-            fit_polynomial(time[start:end], lat[start:end])
-        ))
+        polynomials.append(
+            fit_polynomial(lon[start:end], lat[start:end], time[start:end])
+        #     (
+        #     fit_polynomial(time[start:end], lon[start:end]),
+        #     fit_polynomial(time[start:end], lat[start:end])
+        # )
+        )
     last = len(time) - 1
     segments = [(time[min(s, last)], time[min(e, last)]) for s, e in segments]
     return polynomials, segments
