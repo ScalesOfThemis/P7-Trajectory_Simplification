@@ -216,34 +216,3 @@ plt.title("seven-point curvature: candidate turning points")
 plt.legend()
 plt.grid(True)
 plt.show()
-
-
-#test 1: seven identical points
-#test_lat= np.full(7, 57.0)
-#test_lon= np.full(7, 10.0)
-
-#test_curvature= calculate_seven_point_curvature(test_lat, test_lon)
-#print("\nTest 1: seven identical points")
-#print("Curvature values:", test_curvature)
-#print("Expected: All curvature values should be NaN due to zero distances. [nan, nan, nan, nan, nan, nan, nan]")
-
-#test 2: seven points in a straight line
-#test_lat= np.full(7, 57.0)
-#test_lon= np.array([10.0, 10.1, 10.2, 10.3, 10.4,10.5, 10.6])
-#test_curvature= calculate_seven_point_curvature(test_lat, test_lon)
-#print("\nTest 2: Seven points in a straight line")
-#print("Curvature values:", test_curvature)
-#print("Expected: All curvature values should be 0 due to a straight line. [nan,nan, nan, 0., nan,nan, nan]")
-
-#test 3: seven points forming on a circle with a known radius 10m
-
-#radius = 10.0  # radius of the circle in metres
-#angles = np.linspace(0, np.pi, 7)  # 7 points along a semicircle
-#test_y = radius * np.sin(angles) 
-#test_x = radius * np.cos(angles)
-#test_lat = 57.0 + (test_y / EARTH_RADIUS) * (180 / np.pi)  # Convert metres to degrees latitude
-#test_lon = 10.0 + (test_x / (EARTH_RADIUS * np.cos(np.radians(57.0)))) * (180 / np.pi)  # Convert metres to degrees longitude
-#test_curvature = calculate_seven_point_curvature(test_lat, test_lon)
-#print("\nTest 3: Seven points forming a semicircle")
-#print("Curvature values:", test_curvature)
-#print("Expected: All curvature values should be 1/radius due to a circular path. [nan, nan,nan, 0.1,nan, nan, nan]")
