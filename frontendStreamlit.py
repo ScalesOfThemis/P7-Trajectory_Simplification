@@ -2,10 +2,7 @@ import streamlit as st
 import matplotlib.pyplot as plt
 import numpy as np
 from recreate_points import recreate_points_exact_time
-#from utilies import rmse_trajectory, max_sed_trajectory, mean_sed_trajectory, load_simplified_traj, load_data
 import utilities as util
-
-#todo: Add error/loss between simplified and original, add simplified reconstruction, maybe add assert statement that checks that you are comparing correct data and so on on right timestamps, maybe add tests to check meter conversion, perhaps add PED DED and SAD ask sueprvisor first
 
 #Input folder names for original and simplified trajectories, make sure trajectories have same format and names(might have to change to work with functions)
 original_name = "data/Geolife_subset_1000_seed_67"
