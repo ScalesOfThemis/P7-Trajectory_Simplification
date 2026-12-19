@@ -54,15 +54,6 @@ def fit_polynomial(lon, lat, time, gamma=150.0, psi=3):
     # Return the polynomial pair with the lowest maximum error
     return best_lon_poly, best_lat_poly
 
-# def fit_polynomial(x,y):
-#     max_deg = 2 #len(x)*2//3
-#     max_error = (max(y) - min(y)) * 0.0001
-#     for i in range(max_deg):
-#         polynomial = np.polynomial.Polynomial.fit(x, y, deg=i, full=True)
-#         if polynomial[1][0].size < 1 or polynomial[1][0] < max_error: 
-#             return polynomial[0]
-#     return polynomial[0]
-
 def print_point(x,y):
     print(f"{x},{y}")
 
