@@ -140,7 +140,7 @@ def generate_loss_report(original, simplified):
         file.writelines(f"average max sed: {average_max_sed}, average max sed in deg: {average_max_sed_deg}")
 
 if __name__ == "__main__":
-    original_name = "Polynomial_trajectory_simplification/Geolife_out"
+    original_name = "data/Geolife_subset_1000_seed_67"
     simplified_name = "data/traj_data_new"
 
     orig = load_data(original_name)

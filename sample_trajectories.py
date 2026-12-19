@@ -4,9 +4,9 @@ from pathlib import Path
 
 #Make sure to run on preprocessed data
 def sample_trajectories(n, seed):
-    source = Path("./TrajData/Geolife_out")
+    source = Path("./data/Geolife_out")
     destination = Path(
-        "./TrajData/Geolife_subset_{}_seed_{}".format(n, seed)
+        "./data/Geolife_subset_{}_seed_{}".format(n, seed)
     )
 
     trajectories = []

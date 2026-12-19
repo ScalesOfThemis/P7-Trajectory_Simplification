@@ -3,7 +3,7 @@ import numpy as np
 # Earth's approximate radius in metres
 EARTH_RADIUS = 6371000
 
-def fit_polynomial(lon, lat, time, max_error=75.0, max_deg=3):
+def fit_polynomial(lon, lat, time, max_error=150.0, max_deg=3):
     R = 6371009.0
 
     lon = np.asarray(lon)

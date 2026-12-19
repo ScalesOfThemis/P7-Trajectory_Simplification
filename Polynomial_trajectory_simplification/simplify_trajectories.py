@@ -20,8 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 def simplify_trajectories(T_num=1000):
 
-    dir = BASE_DIR / "Geolife_out"
-    # I think I am doing something wrong in terms of what trajs contains, as it does not have the same length as traj_list, will look into it later
+    dir = BASE_DIR / "../data/Geolife_subset_1000_seed_67"
     traj_list = sorted(os.listdir(dir))  
     trajs = []
     cnt = 0
@@ -47,20 +46,11 @@ def simplify_trajectories(T_num=1000):
                 time.append(int(temp[2]))
 
             trajs.append([lon, lat, time, traj_filename])
-    trajs_segmented = []
 
     for i in tqdm(range(len(trajs)), desc='Segmenting trajectories'):
         polynomials, times = fit_polynomials_to_segments(trajs[i][0], trajs[i][1], trajs[i][2])
         save_to_file("data/traj_data_new/"+trajs[i][3],polynomials,times, trajs[i][2][0])
         
-        #trajs_segmented.append([polynomials.copy(),times.copy()])
-    
-
-    
-    # trajs_segmented = []    
-
-    # for i in tqdm(range(len(trajs)), desc='Segmenting trajectories'):
-    #     trajs_segmented.append(segment_trajectory_simul(trajs[i][0], trajs[i][1], trajs[i][2]))
 
  
 def save_to_file(path,polynomials,segments,t0):
@@ -122,8 +112,8 @@ def file_to_traj(path):
 
 def find_jumps(lon, lat):
      #Hyper parameters
-    alpha = 0.03
-    delta = 1.5
+    alpha = 0.005
+    delta = 1.2
     
     dist_arr = []
     angle_arr = [1]
@@ -131,13 +121,11 @@ def find_jumps(lon, lat):
     #Calculate distance between each point and the angle between three points
     for i in range(0, len(lon)-1):
         dist_arr.append(haversine((lat[i],lon[i]),(lat[i+1],lon[i+1]), unit=Unit.METERS)) #Trying to use the haversine instead to get accurate distances
-        # dist_arr.append(euclidean_dist(lon[i+1],lon[i],lat[i+1],lat[i]))
         if i != 0: 
             if min(dist_arr[i], dist_arr[i-1]) <= 0 :#set a minimun distance as otherwise you can end up dividing by 0
                 angle_arr.append(1)
             else :
                 dist = haversine((lat[i-1],lon[i-1]),(lat[i+1],lon[i+1]), unit=Unit.METERS)
-                # dist = euclidean_dist(lon[i+1],lon[i-1],lat[i+1],lat[i-1])
                 angle_arr.append(cosine_relation(dist_arr[i - 1], dist_arr[i], dist))
 
     avg = 0
@@ -157,7 +145,7 @@ def find_jumps(lon, lat):
                 candidate_jumps.append((i, 'first'))
             elif dist_arr[i - 1] < min_jump_dist and dist_arr[i] >= min_jump_dist: 
                 candidate_jumps.append((i,'last'))            
-    return construct_segments(candidate_jumps, len(lon))
+    return construct_segments(candidate_jumps, len(lon)-1)
 
 def construct_segments(jumps,end):
     if jumps == []:
@@ -166,16 +154,11 @@ def construct_segments(jumps,end):
     start = 0  
     for i, type in jumps:
         if type == 'outlier':
-            # if start != i: # Explain
-            #     segments.append((start, i-1))
             segments.append((i,i))
-            # start = i+1
         elif type == 'first':
-            # segments.append((start,i))
             start = i
         elif type == 'last':
             segments.append((start,i))
-            # start = i + 1
     segments.append((start,end))
     return segments
 
@@ -188,8 +171,13 @@ def polynomial_handler(lon,lat, time, start, end):
         )
     elif end - start == 1:
         segment = (start,end)
-        a1 = (lon[end]-lon[start])/(time[end]-time[start])
-        a2 = (lat[end]-lat[start])/(time[end]-time[start])
+        den = time[end]-time[start]
+        if den == 0:
+            a1 = 0
+            a2 = 0
+        else:
+            a1 = (lon[end]-lon[start])/den
+            a2 = (lat[end]-lat[start])/den
         polynomial = (
             np.polynomial.Polynomial([lon[start]-time[start]*a1,a1]),
             np.polynomial.Polynomial([lat[start]-time[start]*a2,a2])
@@ -215,16 +203,15 @@ def fit_polynomials_to_segments(lon, lat, time):
         if end - start < 5:
             segments.append((start, end))
             polynomials.append(
-                fit_polynomial(lon[start:end], lat[start:end], time[start:end])
-                # (
-                # fit_polynomial(time[start:end], lon[start:end]),
-                # fit_polynomial(time[start:end], lat[start:end])
-            # )
+                fit_polynomial(
+                    lon[start:end+1], 
+                    lat[start:end+1], 
+                    time[start:end+1])
             )
             continue
         
         curvature = calculate_five_point_curvature(lat[start:end],lon[start:end])
-        peaks = find_peaks(curvature, prominence=0.015)
+        peaks = find_peaks(curvature, prominence=0.0175)
         s_peaks = sorted(start + p for p in peaks[0])
         for peak in s_peaks:
             segment, polynomial, cont = polynomial_handler(lon,lat,time,start,peak)
@@ -236,11 +223,10 @@ def fit_polynomials_to_segments(lon, lat, time):
             
             segments.append((start, peak))
             polynomials.append(
-                fit_polynomial(lon[start:end], lat[start:end], time[start:end])
-            #     (
-            #     fit_polynomial(time[start:peak], lon[start:peak]),
-            #     fit_polynomial(time[start:peak], lat[start:peak])
-            # )
+                fit_polynomial(
+                    lon[start:peak+1], 
+                    lat[start:peak+1], 
+                    time[start:peak+1])
             )
             start = peak
         segment, polynomial, cont = polynomial_handler(lon,lat,time,start,end)
@@ -250,11 +236,10 @@ def fit_polynomials_to_segments(lon, lat, time):
             continue
         segments.append((start, end))
         polynomials.append(
-            fit_polynomial(lon[start:end], lat[start:end], time[start:end])
-        #     (
-        #     fit_polynomial(time[start:end], lon[start:end]),
-        #     fit_polynomial(time[start:end], lat[start:end])
-        # )
+            fit_polynomial(
+                lon[start:end+1], 
+                lat[start:end+1], 
+                time[start:end+1])
         )
     last = len(time) - 1
     segments = [(time[min(s, last)], time[min(e, last)]) for s, e in segments]

@@ -8,7 +8,7 @@ import utilities as util
 #todo: Add error/loss between simplified and original, add simplified reconstruction, maybe add assert statement that checks that you are comparing correct data and so on on right timestamps, maybe add tests to check meter conversion, perhaps add PED DED and SAD ask sueprvisor first
 
 #Input folder names for original and simplified trajectories, make sure trajectories have same format and names(might have to change to work with functions)
-original_name = "Polynomial_trajectory_simplification/Geolife_out"
+original_name = "data/Geolife_subset_1000_seed_67"
 simplified_name = "data/traj_data_new"
 
 
