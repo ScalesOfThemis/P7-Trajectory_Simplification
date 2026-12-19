@@ -85,31 +85,6 @@ def file_to_traj(path):
             counter = (counter + 1) % 3
     return lon_functions, lat_functions,segments  
 
-# def segment_trajectory_dyn(lon, lat, time, segment_upper_bound=None):
-#     pre_segmentation = find_jumps(lon, lat) 
-#     polynomials_lat = [] 
-#     lat_segments = []
-#     polynomials_lon = []
-#     lon_segments = []
-#     for start, end in pre_segmentation:
-#         _,temp_poly_lat,temp_lat_segments = segment_series(time,lat,start,end, N)
-#         _,temp_polynomials_lon,temp_lon_segments = segment_series(time,lon,start,end, N)
-#         polynomials_lat = polynomials_lat + temp_poly_lat
-#         lat_segments = lat_segments + temp_lat_segments
-#         polynomials_lon = polynomials_lon + temp_polynomials_lon
-#         lon_segments = lon_segments + temp_lon_segments
-#     return polynomials_lat, lat_segments, polynomials_lon, lon_segments
-
-# def segment_trajectory_simul(lon, lat, time):
-#     pre_segmentation = find_jumps(lon,lat)
-#     polynomials = []
-#     segments = []
-#     for start, end in pre_segmentation:
-#         _, temp_poly, temp_seg = segment_series_simul(time,lon,lat,start,end, N)
-#         polynomials = polynomials + temp_poly
-#         segments = segments + temp_seg
-#     return polynomials, segments
-
 def find_jumps(lon, lat):
      #Hyper parameters
     alpha = 0.995
