@@ -218,7 +218,7 @@ def fit_polynomials_to_segments(lon, lat, time):
             if(cont):
                 segments.append(segment)
                 polynomials.append(polynomial)
-                start = peak
+                start = peak + 1
                 continue
             
             segments.append((start, peak))
@@ -228,7 +228,7 @@ def fit_polynomials_to_segments(lon, lat, time):
                     lat[start:peak+1], 
                     time[start:peak+1])
             )
-            start = peak
+            start = peak + 1
         segment, polynomial, cont = polynomial_handler(lon,lat,time,start,end)
         if cont:
             segments.append(segment)

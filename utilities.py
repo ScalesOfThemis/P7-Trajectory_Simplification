@@ -136,8 +136,9 @@ def generate_loss_report(original, simplified):
     with open("loss_report.txt","w") as file:
         l = [f"{traj}; max_sed: {max_sed}, mean_sed: {mean_sed}\n" for max_sed, mean_sed, traj in zip(max_sed_loss_deg, mean_sed_loss_deg, simplified)]
         file.writelines(l)
-        file.writelines(f"average mrse: {average_mrse}, average mrse in deg: {average_mrse_deg}")
-        file.writelines(f"average max sed: {average_max_sed}, average max sed in deg: {average_max_sed_deg}")
+        file.writelines(f"average mrse: {average_mrse}, average mrse in deg: {average_mrse_deg}\n")
+        file.writelines(f"average max sed: {average_max_sed}, average max sed in deg: {average_max_sed_deg}\n")
+        file.writelines(f"number of trajectories with sed under 0.0002: {sum(1 for sed in max_sed_loss_deg if sed < 0.0002)}\n")
 
 if __name__ == "__main__":
     original_name = "data/Geolife_subset_1000_seed_67"
