@@ -62,9 +62,7 @@ def calculate_five_point_curvature(lat, lon):
         c_y = np.mean(y_points)
         c_r = np.mean(np.sqrt((x_points - c_x) ** 2 + (y_points - c_y) ** 2))
 
-        # if c_r == 0: # How would we ever get a negative radius? Shouldn't this just be ==, not that it really changes much. Also wouldn't the only way to get this be if all points were the same, which was already dealt with?
-        #     curvature[i] = 0.0 # Again we want consisten values for curvature when the points are collinear.
-        #     continue 
+        
         
         #fit a circle to the five points using least squares optimization
         least_squares_result = least_squares(residual_function, [c_x, c_y, c_r], args=(x_points, y_points))
