@@ -3,7 +3,7 @@ import numpy as np
 # Earth's approximate radius in metres
 EARTH_RADIUS = 6371000
 
-def fit_polynomial(lon, lat, time, max_error=150.0, max_deg=3):
+def fit_polynomial(lon, lat, time, gamma=150.0, psi=3):
     R = 6371009.0
 
     lon = np.asarray(lon)
@@ -15,7 +15,7 @@ def fit_polynomial(lon, lat, time, max_error=150.0, max_deg=3):
     best_error = np.inf
 
     # Try polynomial degrees starting with a constant
-    for degree in range(max_deg + 1):
+    for degree in range(psi + 1):
 
         lon_poly = np.polynomial.Polynomial.fit(
             time, lon, deg=degree
@@ -42,7 +42,7 @@ def fit_polynomial(lon, lat, time, max_error=150.0, max_deg=3):
         max_actual_error = np.mean(errors)
 
         # Return immediately if the error requirement is met
-        if max_actual_error <= max_error:
+        if max_actual_error <= gamma:
             return lon_poly, lat_poly
 
         # Keep track of the best polynomial found

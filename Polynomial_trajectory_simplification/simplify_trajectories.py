@@ -112,7 +112,7 @@ def file_to_traj(path):
 
 def find_jumps(lon, lat):
      #Hyper parameters
-    alpha = 0.005
+    alpha = 0.995
     delta = 1.2
     
     dist_arr = []
@@ -138,7 +138,7 @@ def find_jumps(lon, lat):
 
     for i in range (1, len(lon)-1): #Endpoints not included
         # Use angle and distance to determine if there is a jump.
-        if angle_arr[i] <= 1 - alpha :
+        if angle_arr[i] <= alpha :
             if dist_arr[i - 1] >= min_jump_dist and dist_arr[i] >= min_jump_dist:
                 candidate_jumps.append((i,'outlier'))
             elif dist_arr[i - 1] >= min_jump_dist and dist_arr[i] < min_jump_dist:
